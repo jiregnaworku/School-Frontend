@@ -1,55 +1,41 @@
 import React, { useState } from "react";
-import { useNavigate } from "react-router-dom";
+import { useNavigate, Link } from "react-router-dom";
+import { authAPI } from "../../services/api";
 
 export default function Login() {
   const navigate = useNavigate();
-  const [role, setRole] = useState<string>("teacher");
-  const [idNo, setIdNo] = useState<string>("");
+  const [staffId, setStaffId] = useState<string>("");
   const [password, setPassword] = useState<string>("");
   const [showPassword, setShowPassword] = useState(false);
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState<string | null>(null);
 
-  // Mock users for role-based login (idNo, password, role)
-  const mockUsers = [
-    { id: "A001", password: "adminpass", role: "admin" },
-    { id: "T100", password: "teachpass", role: "teacher" },
-    { id: "S200", password: "staffpass", role: "staff" },
-    { id: "O300", password: "otherpass", role: "other" },
-  ];
-
   const handleSubmit = async (e: React.FormEvent) => {
     e.preventDefault();
     setError(null);
-    if (!idNo || !password) {
+    if (!staffId || !password) {
       setError("Please enter your ID and password.");
       return;
     }
 
     setLoading(true);
-    // simple mock authentication
-    await new Promise((r) => setTimeout(r, 300));
-    const user = mockUsers.find(
-      (u) => u.id === idNo && u.password === password
-    );
-    if (!user) {
-      setError("Invalid ID or password.");
+    try {
+      const response = await authAPI.login({ staffId, password });
+      
+      // Store token and user data
+      localStorage.setItem('token', response.access_token);
+      localStorage.setItem('user', JSON.stringify(response.user));
+      
+      // Navigate based on user's actual role
+      if (response.user.role === "admin") navigate("/admin");
+      else if (response.user.role === "teacher") navigate("/teacher");
+      else if (response.user.role === "staff") navigate("/staff");
+      else navigate("/");
+    } catch (error: any) {
+      setError(error.response?.data?.message || "Login failed. Please try again.");
+    } finally {
       setLoading(false);
-      return;
     }
-
-    if (user.role !== role) {
-      setError(`Selected role does not match account role (${user.role}).`);
-      setLoading(false);
-      return;
-    }
-
-    // On success, redirect to role-specific dashboard
-    if (user.role === "admin") navigate("/admin");
-    else if (user.role === "teacher") navigate("/teacher");
-    else if (user.role === "staff") navigate("/staff");
-    else navigate("/");
-    setLoading(false);
   };
 
   return (
@@ -70,14 +56,13 @@ export default function Login() {
           </div>
 
           <div className="mt-4 text-sm text-white/90">
-            Use your staff ID number and password to sign in. Select the role
-            that best describes your access level so we can route you correctly.
+            Use your staff ID number and password to sign in. Your role will be automatically detected.
           </div>
 
           <div className="mt-auto">
             <div className="text-xs text-white/80">Need help?</div>
             <div className="text-sm text-white/90">
-              Contact operations at Jiregna@yamschool.local
+              Contact operations at <a href="mailto:Jiregna@yamschool.local" className="text-white underline hover:text-indigo-200">Jiregna@yamschool.local</a>
             </div>
           </div>
         </div>
@@ -94,38 +79,18 @@ export default function Login() {
           <form onSubmit={handleSubmit} className="mt-6 space-y-4">
             <div>
               <label
-                htmlFor="role"
-                className="block text-sm font-medium text-slate-700"
-              >
-                Role
-              </label>
-              <select
-                id="role"
-                value={role}
-                onChange={(e) => setRole(e.target.value)}
-                className="mt-1 block w-full rounded-md border border-slate-200 bg-white px-3 py-2 text-slate-700 focus:outline-none focus:ring-2 focus:ring-indigo-500"
-              >
-                <option value="teacher">Teacher</option>
-                <option value="admin">Administrator</option>
-                <option value="staff">Staff</option>
-                <option value="other">Other</option>
-              </select>
-            </div>
-
-            <div>
-              <label
-                htmlFor="idNo"
+                htmlFor="staffId"
                 className="block text-sm font-medium text-slate-700"
               >
                 Staff ID
               </label>
               <input
-                id="idNo"
-                name="idNo"
+                id="staffId"
+                name="staffId"
                 inputMode="numeric"
                 placeholder="Enter your staff ID"
-                value={idNo}
-                onChange={(e) => setIdNo(e.target.value)}
+                value={staffId}
+                onChange={(e) => setStaffId(e.target.value)}
                 className="mt-1 block w-full px-3 py-2 border border-slate-200 rounded-md shadow-sm bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900"
               />
             </div>
@@ -172,9 +137,9 @@ export default function Login() {
                 <input type="checkbox" className="h-4 w-4 text-indigo-600" />
                 <span className="text-slate-600">Remember me</span>
               </label>
-              <a href="#" className="text-sm text-indigo-600 hover:underline">
+              <Link to="/forgot-password" className="text-sm text-indigo-600 hover:underline">
                 Forgot password?
-              </a>
+              </Link>
             </div>
 
             {error && <div className="text-sm text-red-600">{error}</div>}
@@ -185,7 +150,7 @@ export default function Login() {
                 disabled={loading}
                 className="w-full inline-flex items-center justify-center bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-60"
               >
-                {loading ? "Signing in..." : `Sign in as ${role}`}
+                {loading ? "Signing in..." : "Sign in"}
               </button>
             </div>
           </form>

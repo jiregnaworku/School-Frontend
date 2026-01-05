@@ -1,4 +1,5 @@
 import { useState, type FormEvent, type ChangeEvent } from "react";
+import { teachersAPI } from "../../../services/api";
 
 export type TeacherData = {
   staffId: string;
@@ -48,6 +49,8 @@ export default function TeacherRegistration({ onCreate }: Props) {
   });
 
   const [saving, setSaving] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [success, setSuccess] = useState(false);
 
   const update = (k: keyof TeacherData, v: unknown) =>
     setForm((p) => ({ ...p, [k]: v }));
@@ -65,10 +68,13 @@ export default function TeacherRegistration({ onCreate }: Props) {
   const handleSubmit = async (e?: FormEvent) => {
     e?.preventDefault();
     setSaving(true);
+    setError(null);
     try {
-      console.log("Saving teacher:", form);
+      await teachersAPI.create(form);
+      setSuccess(true);
       onCreate?.(form);
-      alert("Teacher saved (mock)");
+    } catch (error: any) {
+      setError(error.response?.data?.message || "Failed to create teacher");
     } finally {
       setSaving(false);
     }
@@ -97,6 +103,19 @@ export default function TeacherRegistration({ onCreate }: Props) {
         onSubmit={handleSubmit}
         className="space-y-8 rounded-2xl bg-white p-8 shadow-lg ring-1 ring-slate-200"
       >
+        {error && (
+          <div className="p-4 bg-red-50 border border-red-200 rounded">
+            <div className="text-red-700 font-medium">Error</div>
+            <div className="text-sm text-red-600 mt-1">{error}</div>
+          </div>
+        )}
+        
+        {success && (
+          <div className="p-4 bg-green-50 border border-green-200 rounded">
+            <div className="text-green-700 font-medium">Success!</div>
+            <div className="text-sm text-green-600 mt-1">Teacher created successfully.</div>
+          </div>
+        )}
         {/* Identity Section */}
         <section className="space-y-4">
           <h3 className="text-lg font-semibold text-slate-800 border-b pb-2">
@@ -182,7 +201,6 @@ export default function TeacherRegistration({ onCreate }: Props) {
                 <option value="">Select</option>
                 <option>Male</option>
                 <option>Female</option>
-                <option>Other</option>
               </select>
             </div>
           </div>

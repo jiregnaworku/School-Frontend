@@ -79,10 +79,10 @@ export default function Footer() {
         <div className="border-t border-slate-800 mt-8 pt-6 text-sm text-slate-500 flex items-center justify-between">
           <div>© {new Date().getFullYear()} YAM School Management System</div>
           <div className="space-x-4">
-            <a href="#" className="hover:underline">
+            <a href="/privacy" className="hover:underline">
               Privacy
             </a>
-            <a href="#" className="hover:underline">
+            <a href="/terms" className="hover:underline">
               Terms
             </a>
           </div>

@@ -289,7 +289,7 @@ export default function StudentForm({
                 name="studentId"
                 value={form.studentId}
                 readOnly
-                className="mt-1 block w-full px-4 py-2 border border-gray-200 rounded-md bg-gray-50"
+                className="mt-1 block w-full px-4 py-2 border border-gray-200 rounded-md bg-gray-50 text-gray-900"
               />
             </div>
             <div>
@@ -300,7 +300,7 @@ export default function StudentForm({
                 name="firstName"
                 value={form.firstName}
                 onChange={updateField}
-                className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+                className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition text-gray-900"
               />
             </div>
             <div>
@@ -311,7 +311,7 @@ export default function StudentForm({
                 name="middleName"
                 value={form.middleName}
                 onChange={updateField}
-                className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+                className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition text-gray-900"
               />
             </div>
 
@@ -323,7 +323,7 @@ export default function StudentForm({
                 name="lastName"
                 value={form.lastName}
                 onChange={updateField}
-                className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+                className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition text-gray-900"
               />
             </div>
 
@@ -336,7 +336,7 @@ export default function StudentForm({
                 type="date"
                 value={form.dob}
                 onChange={updateField}
-                className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+                className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition text-gray-900"
               />
             </div>
 
@@ -348,12 +348,11 @@ export default function StudentForm({
                 name="gender"
                 value={form.gender}
                 onChange={updateField}
-                className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+                className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition text-gray-900"
               >
                 <option value="">Select</option>
                 <option>Male</option>
                 <option>Female</option>
-                <option>Other</option>
               </select>
             </div>
 
@@ -365,7 +364,7 @@ export default function StudentForm({
                 name="nationality"
                 value={form.nationality}
                 onChange={updateField}
-                className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+                className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition text-gray-900"
               />
             </div>
 
@@ -398,7 +397,7 @@ export default function StudentForm({
                 name="academicYear"
                 value={form.academicYear}
                 onChange={updateField}
-                className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+                className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition text-gray-900"
               />
             </div>
             <div>
@@ -409,7 +408,7 @@ export default function StudentForm({
                 name="grade"
                 value={form.grade}
                 onChange={updateField}
-                className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+                className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition text-gray-900"
               />
             </div>
             <div>
@@ -420,7 +419,7 @@ export default function StudentForm({
                 name="admissionType"
                 value={form.admissionType}
                 onChange={updateField}
-                className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+                className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition text-gray-900"
               >
                 <option>New</option>
                 <option>Transfer</option>
@@ -436,7 +435,7 @@ export default function StudentForm({
                 type="date"
                 value={form.admissionDate}
                 onChange={updateField}
-                className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition"
+                className="mt-1 block w-full px-4 py-2 border border-gray-300 rounded-md bg-white focus:outline-none focus:ring-2 focus:ring-indigo-500 transition text-gray-900"
               />
             </div>
           </div>

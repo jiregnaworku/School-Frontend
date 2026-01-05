@@ -5,6 +5,9 @@ import TeacherLayout from "../components/layout/TeacherLayout";
 import StaffLayout from "../components/layout/StaffLayout";
 import HomePage from "../features/dashboard/HomePage";
 import Login from "../features/auth/Login";
+import ForgotPassword from "../features/auth/ForgotPassword";
+import Privacy from "../features/legal/Privacy";
+import Terms from "../features/legal/Terms";
 import Admin from "../features/dashboard/Admin/Admin";
 import Teacher from "../features/dashboard/Teachers/Teacher";
 import TeacherDashboard from "../features/dashboard/Teachers/TeacherDashboard";
@@ -33,16 +36,24 @@ export const router = createBrowserRouter([
     element: <HomePage />,
   },
   {
+    path: "/login",
+    element: <Login />,
+  },
+  {
+    path: "/forgot-password",
+    element: <ForgotPassword />,
+  },
+  {
+    path: "/privacy",
+    element: <Privacy />,
+  },
+  {
+    path: "/terms",
+    element: <Terms />,
+  },
+  {
     path: "/help",
     element: <Help />,
-  },
-  {
-    path: "/auth/*",
-    element: <AuthLayout />,
-  },
-  {
-    path: "/auth/login",
-    element: <Login />,
   },
   {
     path: "/teacher",

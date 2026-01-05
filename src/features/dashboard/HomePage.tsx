@@ -33,7 +33,7 @@ export default function HomePage() {
                   Contact
                 </a>
                 <Link
-                  to="/auth/login"
+                  to="/login"
                   className="inline-flex items-center rounded-md bg-indigo-600 px-4 py-2 text-sm font-semibold text-white shadow-sm hover:bg-indigo-700"
                 >
                   Login
@@ -65,7 +65,7 @@ export default function HomePage() {
           </p>
           <div className="mt-10 flex justify-center gap-x-6">
             <Link
-              to="/auth/login"
+              to="/login"
               className="rounded-md bg-indigo-600 px-6 py-3 text-lg font-semibold text-white shadow hover:bg-indigo-700"
             >
               Login to System
