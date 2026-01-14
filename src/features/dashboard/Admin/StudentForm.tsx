@@ -5,6 +5,7 @@ import {
   type FormEvent,
   type ReactNode,
 } from "react";
+import { uploadsAPI } from "../../../services/api";
 
 export type Guardian = {
   id: string;
@@ -27,6 +28,7 @@ export type DocumentItem = {
 export type StudentFormData = {
   parentContact: ReactNode;
   admissionNo: string;
+  _id?: string;
   studentId: string;
   firstName: string;
   middleName?: string;
@@ -40,6 +42,8 @@ export type StudentFormData = {
   motherTongue?: string;
   religion?: string;
   photoFileName?: string;
+  photoUrl?: string;
+  photoPublicId?: string;
   faydaId?: string;
 
   academicYear?: string;
@@ -97,6 +101,8 @@ export default function StudentForm({
 }: Props) {
   const [step, setStep] = useState(0);
   const [loading, setLoading] = useState(false);
+  const [photoUploading, setPhotoUploading] = useState(false);
+  const [photoError, setPhotoError] = useState<string | null>(null);
 
   const empty: StudentFormData = {
     studentId: initial.studentId || `STU${Date.now()}`,
@@ -112,6 +118,8 @@ export default function StudentForm({
     motherTongue: initial.motherTongue || "",
     religion: initial.religion || "",
     photoFileName: initial.photoFileName,
+    photoUrl: initial.photoUrl,
+    photoPublicId: initial.photoPublicId,
     faydaId: initial.faydaId,
 
     academicYear: initial.academicYear || "",
@@ -231,6 +239,35 @@ export default function StudentForm({
           ...p.documents,
         ],
       }));
+    }
+  };
+
+  const handlePhotoSelected = async (e: ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    setPhotoError(null);
+    update("photoFileName", file.name);
+
+    try {
+      setPhotoUploading(true);
+      const res = await uploadsAPI.uploadSingle(file, "students/photos");
+      update("photoUrl", res.url);
+      update("photoPublicId", res.publicId);
+    } catch (err: unknown) {
+      const asAxiosLike = err as {
+        response?: { data?: { message?: string } };
+        message?: string;
+      };
+      const msg =
+        asAxiosLike?.response?.data?.message ||
+        asAxiosLike?.message ||
+        "Failed to upload photo";
+      setPhotoError(msg);
+      update("photoUrl", undefined);
+      update("photoPublicId", undefined);
+    } finally {
+      setPhotoUploading(false);
     }
   };
 
@@ -375,9 +412,36 @@ export default function StudentForm({
               <input
                 type="file"
                 accept="image/*"
-                onChange={(e) => handleFileInput(e, "photoFileName")}
+                onChange={handlePhotoSelected}
                 className="mt-2 block w-full text-sm text-gray-600"
               />
+
+              <div className="mt-2 flex items-center gap-3">
+                <div className="h-12 w-12 rounded-full bg-gray-100 border border-gray-200 overflow-hidden flex items-center justify-center">
+                  {form.photoUrl ? (
+                    <img
+                      src={form.photoUrl}
+                      alt="Student"
+                      className="h-full w-full object-cover"
+                    />
+                  ) : (
+                    <span className="text-xs text-gray-500">No photo</span>
+                  )}
+                </div>
+
+                <div className="text-xs text-gray-600">
+                  {photoUploading ? (
+                    <div className="text-indigo-600">Uploading...</div>
+                  ) : form.photoUrl ? (
+                    <div className="text-green-600">Uploaded</div>
+                  ) : (
+                    <div>Choose an image to upload</div>
+                  )}
+                  {photoError && (
+                    <div className="mt-1 text-red-600">{photoError}</div>
+                  )}
+                </div>
+              </div>
             </div>
           </div>
         </div>

@@ -1,17 +1,17 @@
-import axios from 'axios';
+import axios from "axios";
 
-const API_BASE_URL = 'http://localhost:5000';
+const API_BASE_URL = "http://localhost:5000";
 
 const api = axios.create({
   baseURL: API_BASE_URL,
   headers: {
-    'Content-Type': 'application/json',
+    "Content-Type": "application/json",
   },
 });
 
 // Add token to requests if available
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token');
+  const token = localStorage.getItem("token");
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -37,7 +37,7 @@ export interface LoginResponse {
 
 export const authAPI = {
   login: async (credentials: LoginRequest): Promise<LoginResponse> => {
-    const response = await api.post('/auth/login', credentials);
+    const response = await api.post("/auth/login", credentials);
     return response.data;
   },
 };
@@ -70,7 +70,10 @@ export interface StudentFormData {
   age?: number;
   gender: string;
   nationality?: string;
+  photoUrl?: string;
+  photoPublicId?: string;
   guardians: Guardian[];
+  _id?: string;
   region?: string;
   city?: string;
   kebele?: string;
@@ -86,13 +89,47 @@ export interface StudentFormData {
   paymentStatus?: string;
 }
 
+export type UploadSingleResponse = {
+  url: string;
+  publicId: string;
+  resourceType: string;
+  bytes: number;
+  format?: string;
+  originalName: string;
+  mimeType: string;
+};
+
+export const uploadsAPI = {
+  uploadSingle: async (
+    file: File,
+    folder?: string
+  ): Promise<UploadSingleResponse> => {
+    const form = new FormData();
+    form.append("file", file);
+    if (folder) form.append("folder", folder);
+
+    const response = await api.post("/uploads/single", form, {
+      headers: { "Content-Type": "multipart/form-data" },
+    });
+    return response.data;
+  },
+};
+
 export const studentsAPI = {
   create: async (studentData: StudentFormData) => {
-    const response = await api.post('/students', studentData);
+    const response = await api.post("/students", studentData);
+    return response.data;
+  },
+  update: async (id: string, studentData: Partial<StudentFormData>) => {
+    const response = await api.patch(`/students/${id}`, studentData);
+    return response.data;
+  },
+  remove: async (id: string) => {
+    const response = await api.delete(`/students/${id}`);
     return response.data;
   },
   getAll: async () => {
-    const response = await api.get('/students');
+    const response = await api.get("/students");
     return response.data;
   },
   getById: async (id: string) => {
@@ -124,11 +161,11 @@ export interface TeacherData {
 
 export const teachersAPI = {
   create: async (teacherData: TeacherData) => {
-    const response = await api.post('/teachers', teacherData);
+    const response = await api.post("/teachers", teacherData);
     return response.data;
   },
   getAll: async () => {
-    const response = await api.get('/teachers');
+    const response = await api.get("/teachers");
     return response.data;
   },
   getById: async (id: string) => {
@@ -139,7 +176,7 @@ export const teachersAPI = {
 
 export const dashboardAPI = {
   getStats: async () => {
-    const response = await api.get('/dashboard/stats');
+    const response = await api.get("/dashboard/stats");
     return response.data;
   },
 };
