@@ -140,6 +140,18 @@ export const studentsAPI = {
     const response = await api.patch(`/students/${id}`, studentData);
     return response.data;
   },
+  updatePayment: async (
+    id: string,
+    payload: {
+      feeCategory?: string;
+      registrationFee?: string;
+      tuitionFee?: string;
+      paymentStatus?: string;
+    }
+  ) => {
+    const response = await api.patch(`/students/${id}/payment`, payload);
+    return response.data;
+  },
   remove: async (id: string) => {
     const response = await api.delete(`/students/${id}`);
     return response.data;
