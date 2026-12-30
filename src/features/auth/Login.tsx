@@ -29,6 +29,7 @@ export default function Login() {
       // Navigate based on user's actual role
       if (response.user.role === "admin") navigate("/admin");
       else if (response.user.role === "teacher") navigate("/teacher");
+      else if (response.user.role === "registrar") navigate("/registrar");
       else if (response.user.role === "staff") navigate("/staff");
       else navigate("/");
     } catch (error: any) {

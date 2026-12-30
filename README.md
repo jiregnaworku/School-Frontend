@@ -4,9 +4,13 @@ Web frontend for the YAM School Management System, built with React, TypeScript,
 
 ## Features
 
-- **Role-Based Portals & Route Guards**: Separate protected dashboards for **Admin**, **Teacher**, and **Staff** enforced by `AuthGuard` (`src/services/auth.guard.tsx`)
+- **Role-Based Portals & Route Guards**: Separate protected dashboards for **Admin**, **Registrar**, **Teacher**, and **Staff** enforced by `AuthGuard` (`src/services/auth.guard.tsx`)
 - **Authentication**: Staff ID + password login with JWT stored in `localStorage`, dynamic user header info, and automatic `401` logout/redirect
 - **Student Management (Admin)**: Full CRUD (list, profile modal, 7-step registration form, edit, delete) and photo upload via `/uploads/single`
+- **Registrar Portal**: Live student/enrollment dashboard, student registration, and student record management (create and edit)
+- **Registrar Dashboard Analytics**: Backend-filtered registration trends, grade distribution, paginated recent registrations, and academic-year filtering
+- **Registrar Student ID Cards**: Filtered card management, live two-sided SchoolOS previews, programmatic QR verification, A4 printing with student front/back pairs together, and generation/reprint history
+- **Public Student Verification**: Login-free verification page that exposes only approved student identity and enrollment information
 - **Teacher Management (Admin)**: List, profile modal, and registration connected to the backend API
 - **Dashboard Overview (Admin)**: Live student and teacher counts from `/dashboard/stats`
 - **Help & Legal Pages**: Searchable FAQ page, Privacy Policy, Terms of Service, and support contact page
@@ -66,6 +70,7 @@ Sign in at `http://localhost:5173/login` using **Staff ID** and **Password**:
 | Role | Staff ID | Password | Email |
 |---|---|---|---|
 | **Admin** | `A001` | `adminpass` | `admin@yamschool.local` |
+| **Registrar** | `R100` | `registrarpass` | `registrar@yamschool.local` |
 | **Teacher** | `T100` | `teachpass` | `teacher@yamschool.local` |
 | **Staff** | `S200` | `staffpass` | `staff@yamschool.local` |
 
@@ -119,6 +124,29 @@ src/
 - `/admin/attendance` — Attendance *(placeholder)*
 - `/admin/settings` — Settings *(placeholder)*
 - `/admin/help` — Help & FAQ
+
+### Registrar Portal (`/registrar`, requires `registrar`)
+
+- `/registrar` — Live student and pending enrollment counts
+- `/registrar/students` — Student list, profile, create, and edit *(live API; delete is restricted)*
+- `/registrar/students/:id` — Student profile *(live API)*
+- Sidebar **Register Student**, dashboard **Register Student**, and `/registrar/students/register` — open the student registration modal on the Student Records page *(live API; legacy route redirects to the modal)*
+- `/registrar/class-assignment` — Persist grade, section, and academic-year placement *(existing student fields/API)*
+- `/registrar/bulk-import` — CSV student import through the existing registration API
+- `/registrar/id-cards` — Search/filter/select students, preview both card sides, and print up to three student front/back pairs together on each A4 portrait sheet. Residential address and emergency contact inclusion can be controlled before printing.
+- `/registrar/promotions` — Update academic placement and existing transfer details
+- `/registrar/guardians` — Search and update guardian details stored on student records
+- `/registrar/records` — Searchable academic records *(live API)*
+- `/registrar/reports` — Live summaries and grade-distribution CSV export
+- `/registrar/settings` — Dashboard academic-year preference and signed-in profile
+
+The registrar layout loads academic-year options from the authenticated dashboard metadata endpoint, so the selector is available when opening a registrar subpage directly.
+
+The school database currently has no class catalog, academic-term calendar, transfer history, or notification entity. Class counts represent distinct grade/section combinations, and the dashboard's "term" trend is a rolling 12-week window. These screens use only data and operations supported by existing student APIs.
+
+- `/verify/student/:token` — Public verification using a non-sequential random token; displays only student ID, name, grade/section, verification status, school identity, and a photo only when enabled in backend configuration.
+
+Configure the school's name, address, phone, logo URL, tagline, public frontend URL, and public-photo consent with the backend `School__...` settings. Browser printing places each student's front and back side-by-side, with up to three student pairs per A4 portrait sheet. Duplex printing is not required.
 
 ### Teacher Portal (`/teacher`, requires `teacher`)
 

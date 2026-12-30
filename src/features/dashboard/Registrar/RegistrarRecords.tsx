@@ -5,11 +5,20 @@ export default function RegistrarRecords() {
   const [students, setStudents] = useState<StudentFormData[]>([]);
   const [search, setSearch] = useState("");
   const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
     studentsAPI
       .getAll()
       .then((data) => setStudents(data))
+      .catch((err: unknown) => {
+        const apiError = err as {
+          response?: { data?: { message?: string } };
+        };
+        setError(
+          apiError.response?.data?.message || "Failed to load student records."
+        );
+      })
       .finally(() => setLoading(false));
   }, []);
 
@@ -25,6 +34,12 @@ export default function RegistrarRecords() {
         <h1 className="text-2xl font-bold">Academic Records</h1>
         <p className="text-indigo-100 text-sm mt-1">Verify student documents, enrollment status, and previous schools</p>
       </div>
+
+      {error && (
+        <div className="p-4 bg-red-50 border border-red-200 rounded text-sm text-red-700">
+          {error}
+        </div>
+      )}
 
       <input
         type="text"

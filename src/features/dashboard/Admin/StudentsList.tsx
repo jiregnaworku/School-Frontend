@@ -1,16 +1,24 @@
-import { useState, useEffect } from "react";
+import { useState, useEffect, useCallback } from "react";
+import { useSearchParams } from "react-router-dom";
 import StudentForm from "./StudentForm";
 import type { StudentFormData } from "./StudentForm";
+import BulkImport from "../Registrar/BulkImport";
 import { studentsAPI } from "../../../services/api";
+import { useAuth } from "../../../services/auth.guard";
 
 type StudentRecord = StudentFormData & { _id?: string };
 
 export default function StudentsList() {
+  const { user } = useAuth();
+  const [searchParams, setSearchParams] = useSearchParams();
+  const canDeleteStudents = user?.role !== "registrar";
   const [students, setStudents] = useState<StudentRecord[]>([]);
   const [open, setOpen] = useState(false);
+  const [bulkImportOpen, setBulkImportOpen] = useState(false);
   const [editOpen, setEditOpen] = useState(false);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [createError, setCreateError] = useState<string | null>(null);
   const [selectedStudent, setSelectedStudent] = useState<StudentRecord | null>(
     null
   );
@@ -41,17 +49,49 @@ export default function StudentsList() {
     fetchStudents();
   }, []);
 
+  useEffect(() => {
+    if (searchParams.get("register") === "1") {
+      setCreateError(null);
+      setOpen(true);
+    }
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (searchParams.get("bulkImport") === "1") {
+      setBulkImportOpen(true);
+    }
+  }, [searchParams]);
+
+  const closeCreateModal = () => {
+    setOpen(false);
+    setCreateError(null);
+    if (searchParams.has("register")) {
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.delete("register");
+      setSearchParams(nextParams, { replace: true });
+    }
+  };
+
+  const closeBulkImportModal = useCallback(() => {
+    setBulkImportOpen(false);
+    if (searchParams.has("bulkImport")) {
+      const nextParams = new URLSearchParams(searchParams);
+      nextParams.delete("bulkImport");
+      setSearchParams(nextParams, { replace: true });
+    }
+  }, [searchParams, setSearchParams]);
+
   const handleCreate = async (data: StudentRecord) => {
     try {
       await studentsAPI.create(data);
-      setOpen(false);
-      fetchStudents(); // Refresh the list
+      closeCreateModal();
+      await fetchStudents();
     } catch (err: unknown) {
       const asAxiosLike = err as {
         response?: { data?: { message?: string } };
         message?: string;
       };
-      setError(
+      setCreateError(
         asAxiosLike?.response?.data?.message ||
           asAxiosLike?.message ||
           "Failed to create student"
@@ -66,7 +106,16 @@ export default function StudentsList() {
     }
     try {
       setSavingEdit(true);
-      await studentsAPI.update(selectedStudent._id, data);
+      if (user?.role === "registrar") {
+        const studentDetails = { ...data };
+        delete studentDetails.feeCategory;
+        delete studentDetails.registrationFee;
+        delete studentDetails.tuitionFee;
+        delete studentDetails.paymentStatus;
+        await studentsAPI.update(selectedStudent._id, studentDetails);
+      } else {
+        await studentsAPI.update(selectedStudent._id, data);
+      }
       setEditOpen(false);
       setSelectedStudent(null);
       await fetchStudents();
@@ -126,9 +175,22 @@ export default function StudentsList() {
           </p>
         </div>
 
-        <div>
+        <div className="flex flex-wrap items-center gap-2">
+          {user?.role === "registrar" && (
+            <button
+              type="button"
+              onClick={() => setBulkImportOpen(true)}
+              className="rounded-md border border-slate-300 bg-white px-4 py-2 font-medium text-slate-700 hover:bg-slate-50"
+            >
+              Bulk Import
+            </button>
+          )}
           <button
-            onClick={() => setOpen(true)}
+            type="button"
+            onClick={() => {
+              setCreateError(null);
+              setOpen(true);
+            }}
             className="bg-indigo-600 text-white px-4 py-2 rounded-md"
           >
             Register New Student
@@ -232,14 +294,16 @@ export default function StudentsList() {
                 >
                   Edit
                 </button>
-                <button
-                  type="button"
-                  disabled={!selectedStudent._id || deleting}
-                  onClick={handleDelete}
-                  className="px-3 py-2 text-sm rounded-md bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
-                >
-                  {deleting ? "Deleting..." : "Delete"}
-                </button>
+                {canDeleteStudents && (
+                  <button
+                    type="button"
+                    disabled={!selectedStudent._id || deleting}
+                    onClick={handleDelete}
+                    className="px-3 py-2 text-sm rounded-md bg-red-600 text-white hover:bg-red-700 disabled:opacity-50"
+                  >
+                    {deleting ? "Deleting..." : "Delete"}
+                  </button>
+                )}
                 <button
                   onClick={() => setSelectedStudent(null)}
                   className="p-2 text-slate-500 hover:text-slate-700"
@@ -388,16 +452,23 @@ export default function StudentsList() {
         <div className="fixed inset-0 z-50">
           <div
             className="absolute inset-0 bg-black/40"
-            onClick={() => setOpen(false)}
+            onClick={closeCreateModal}
           />
-          <div className="absolute left-1/2 top-1/2 w-11/12 max-w-3xl -translate-x-1/2 -translate-y-1/2 bg-white p-6 rounded-2xl shadow-lg text-slate-900">
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-labelledby="student-registration-title"
+            className="absolute left-1/2 top-1/2 max-h-[90vh] w-11/12 max-w-3xl -translate-x-1/2 -translate-y-1/2 overflow-y-auto rounded-2xl bg-white p-6 text-slate-900 shadow-lg"
+          >
             <div className="flex items-center justify-between">
-              <h3 className="text-lg font-medium text-slate-900">
+              <h3 id="student-registration-title" className="text-lg font-medium text-slate-900">
                 Register New Student
               </h3>
               <button
-                onClick={() => setOpen(false)}
+                type="button"
+                onClick={closeCreateModal}
                 className="p-2 text-slate-500"
+                aria-label="Close student registration"
               >
                 <svg
                   className="w-5 h-5"
@@ -416,6 +487,12 @@ export default function StudentsList() {
             </div>
 
             <div className="mt-4">
+              {createError && (
+                <div role="alert" className="mb-4 rounded border border-red-200 bg-red-50 p-4">
+                  <div className="font-medium text-red-700">Error</div>
+                  <div className="mt-1 text-sm text-red-600">{createError}</div>
+                </div>
+              )}
               <StudentForm
                 onSubmit={handleCreate}
                 submitLabel="Create Student"
@@ -423,6 +500,13 @@ export default function StudentsList() {
             </div>
           </div>
         </div>
+      )}
+
+      {bulkImportOpen && (
+        <BulkImport
+          onClose={closeBulkImportModal}
+          onImported={() => void fetchStudents()}
+        />
       )}
 
       {editOpen && selectedStudent && (

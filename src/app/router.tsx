@@ -1,5 +1,6 @@
-import { createBrowserRouter } from "react-router-dom";
+import { createBrowserRouter, Navigate } from "react-router-dom";
 import AdminLayout from "../components/layout/AdminLayout";
+import RegistrarLayout from "../components/layout/RegistrarLayout";
 import TeacherLayout from "../components/layout/TeacherLayout";
 import StaffLayout from "../components/layout/StaffLayout";
 import AuthGuard from "../services/auth.guard";
@@ -29,6 +30,16 @@ import StudentsList from "../features/dashboard/Admin/StudentsList";
 import Attendance from "../features/dashboard/Admin/Attendance";
 import Settings from "../features/dashboard/Admin/Settings";
 import Help from "../features/dashboard/Admin/Help";
+import RegistrarDashboard from "../features/dashboard/Registrar/RegistrarDashboard";
+import RegistrarRecords from "../features/dashboard/Registrar/RegistrarRecords";
+import ClassAssignment from "../features/dashboard/Registrar/ClassAssignment";
+import StudentIdCards from "../features/dashboard/Registrar/StudentIdCards";
+import Promotions from "../features/dashboard/Registrar/Promotions";
+import Guardians from "../features/dashboard/Registrar/Guardians";
+import RegistrarSettings from "../features/dashboard/Registrar/RegistrarSettings";
+import RegistrarReports from "../features/dashboard/Registrar/RegistrarReports";
+import RegistrarStudentProfile from "../features/dashboard/Registrar/RegistrarStudentProfile";
+import StudentVerification from "../features/public/StudentVerification";
 
 export const router = createBrowserRouter([
   {
@@ -54,6 +65,68 @@ export const router = createBrowserRouter([
   {
     path: "/help",
     element: <Help />,
+  },
+  {
+    path: "/verify/student/:token",
+    element: <StudentVerification />,
+  },
+  {
+    path: "/registrar",
+    element: (
+      <AuthGuard requiredRole="registrar">
+        <RegistrarLayout />
+      </AuthGuard>
+    ),
+    children: [
+      {
+        index: true,
+        element: <RegistrarDashboard />,
+      },
+      {
+        path: "students",
+        element: <StudentsList />,
+      },
+      {
+        path: "students/register",
+        element: <Navigate to="/registrar/students?register=1" replace />,
+      },
+      {
+        path: "students/:id",
+        element: <RegistrarStudentProfile />,
+      },
+      {
+        path: "class-assignment",
+        element: <ClassAssignment />,
+      },
+      {
+        path: "bulk-import",
+        element: <Navigate to="/registrar/students?bulkImport=1" replace />,
+      },
+      {
+        path: "id-cards",
+        element: <StudentIdCards />,
+      },
+      {
+        path: "promotions",
+        element: <Promotions />,
+      },
+      {
+        path: "guardians",
+        element: <Guardians />,
+      },
+      {
+        path: "reports",
+        element: <RegistrarReports />,
+      },
+      {
+        path: "settings",
+        element: <RegistrarSettings />,
+      },
+      {
+        path: "records",
+        element: <RegistrarRecords />,
+      },
+    ],
   },
   {
     path: "/teacher",

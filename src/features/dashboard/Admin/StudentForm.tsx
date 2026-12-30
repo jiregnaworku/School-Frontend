@@ -6,6 +6,7 @@ import {
   type ReactNode,
 } from "react";
 import { uploadsAPI } from "../../../services/api";
+import { useAuth } from "../../../services/auth.guard";
 
 export type Guardian = {
   id: string;
@@ -99,6 +100,8 @@ export default function StudentForm({
   onSubmit,
   submitLabel = "Register Student",
 }: Props) {
+  const { user } = useAuth();
+  const isRegistrar = user?.role === "registrar";
   const [step, setStep] = useState(0);
   const [loading, setLoading] = useState(false);
   const [photoUploading, setPhotoUploading] = useState(false);
@@ -271,7 +274,17 @@ export default function StudentForm({
     }
   };
 
-  const next = () => setStep((s) => Math.min(6, s + 1));
+  const steps = [
+    "Student Basic Information",
+    "Enrollment Details",
+    "Parent / Guardian",
+    "Address & Location",
+    "Academic Background",
+    "Documents Upload",
+    ...(!isRegistrar ? ["Fees & Financial"] : []),
+  ];
+
+  const next = () => setStep((s) => Math.min(steps.length - 1, s + 1));
   const prev = () => setStep((s) => Math.max(0, s - 1));
 
   const handleSubmit = async (e?: FormEvent) => {
@@ -283,16 +296,6 @@ export default function StudentForm({
       setLoading(false);
     }
   };
-
-  const steps = [
-    "Student Basic Information",
-    "Enrollment Details",
-    "Parent / Guardian",
-    "Address & Location",
-    "Academic Background",
-    "Documents Upload",
-    "Fees & Financial",
-  ];
 
   return (
     <form
@@ -692,7 +695,7 @@ export default function StudentForm({
         </div>
       )}
 
-      {step === 6 && (
+      {!isRegistrar && step === 6 && (
         <div className="bg-white p-6 sm:p-8 rounded-2xl shadow-lg border border-gray-200">
           <h3 className="font-semibold text-lg text-gray-800">
             Fees & Financial Info

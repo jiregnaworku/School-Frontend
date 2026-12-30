@@ -5,6 +5,7 @@ export type PortalNavLink = {
   to: string;
   label: string;
   icon: string;
+  onClick?: () => void;
 };
 
 type PortalSidebarProps = {
@@ -14,6 +15,9 @@ type PortalSidebarProps = {
   links: PortalNavLink[];
   mobileOpen?: boolean;
   onMobileOpenChange?: (open: boolean) => void;
+  collapsed?: boolean;
+  onCollapsedChange?: (collapsed: boolean) => void;
+  schoolOs?: boolean;
 };
 
 export default function PortalSidebar({
@@ -23,6 +27,9 @@ export default function PortalSidebar({
   links,
   mobileOpen,
   onMobileOpenChange,
+  collapsed = false,
+  onCollapsedChange,
+  schoolOs = false,
 }: PortalSidebarProps) {
   const [internalOpen, setInternalOpen] = useState(false);
   const open = mobileOpen ?? internalOpen;
@@ -30,68 +37,87 @@ export default function PortalSidebar({
   const navigate = useNavigate();
 
   const handleLogout = () => {
-    try {
-      localStorage.removeItem("token");
-      localStorage.removeItem("user");
-    } catch {
-      // ignore storage errors
-    }
+    localStorage.removeItem("token");
+    localStorage.removeItem("user");
     setOpen(false);
-    navigate("/");
+    navigate(schoolOs ? "/login" : "/");
   };
+
+  const sidebarClass = schoolOs
+    ? "bg-[#173B65] text-white border-r border-[#102D4E]"
+    : "bg-gradient-to-b from-indigo-600 to-indigo-800 text-white border-r border-indigo-700";
 
   return (
     <>
-      <aside className="hidden md:flex md:w-72 lg:w-64 flex-col bg-gradient-to-b from-indigo-600 to-indigo-800 text-white border-r border-indigo-700">
+      <aside className={`hidden md:flex h-full shrink-0 overflow-hidden ${collapsed ? "md:w-20 lg:w-20" : "md:w-72 lg:w-64"} flex-col ${sidebarClass} transition-[width] duration-200`}>
         <div className="flex flex-col h-full">
-          <div className="px-6 py-8">
-            <div className="flex items-center gap-3">
+          <div className={`${collapsed ? "px-3" : "px-6"} py-6`}>
+            <div className={`flex items-center ${collapsed ? "justify-center" : "gap-3"}`}>
               <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center text-white font-bold backdrop-blur">
-                Y
+                {schoolOs ? "S" : "Y"}
               </div>
-              <div>
+              {!collapsed && <div>
                 <div className="font-semibold text-white">{brandTitle}</div>
                 <div className="text-xs text-indigo-200">{brandSubtitle}</div>
-              </div>
+              </div>}
             </div>
 
             <nav className="mt-8 space-y-1 text-sm">
-              {links.map((l) => (
-                <NavLink
-                  key={l.to}
-                  to={l.to}
-                  end={l.to === basePath}
-                  className={({ isActive }) =>
-                    `flex items-center gap-3 px-3 py-2.5 rounded-lg transition-all ${
-                      isActive
-                        ? "bg-white/20 text-white font-medium shadow-lg"
-                        : "text-indigo-100 hover:bg-white/10"
-                    }`
-                  }
-                >
-                  <svg
-                    className="w-5 h-5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      d={l.icon}
-                      strokeWidth={2}
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
+              {links.map((l) => {
+                const className = `flex items-center ${collapsed ? "justify-center" : "gap-3"} px-3 py-2.5 rounded-lg transition-all text-indigo-100 hover:bg-white/10`;
+                const icon = (
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path d={l.icon} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
-                  <span>{l.label}</span>
-                </NavLink>
-              ))}
+                );
+                return l.onClick ? (
+                  <button
+                    key={l.to}
+                    type="button"
+                    onClick={l.onClick}
+                    className={className}
+                    title={collapsed ? l.label : undefined}
+                  >
+                    {icon}
+                    {!collapsed && <span>{l.label}</span>}
+                  </button>
+                ) : (
+                  <NavLink
+                    key={l.to}
+                    to={l.to}
+                    end={l.to === basePath || l.to === "/registrar/students"}
+                    className={({ isActive }) =>
+                      `flex items-center ${collapsed ? "justify-center" : "gap-3"} px-3 py-2.5 rounded-lg transition-all ${
+                        isActive
+                          ? schoolOs ? "bg-white/15 text-white font-medium" : "bg-white/20 text-white font-medium shadow-lg"
+                          : "text-indigo-100 hover:bg-white/10"
+                      }`
+                    }
+                    title={collapsed ? l.label : undefined}
+                  >
+                    {icon}
+                    {!collapsed && <span>{l.label}</span>}
+                  </NavLink>
+                );
+              })}
             </nav>
           </div>
 
-          <div className="mt-auto px-6 py-4 border-t border-indigo-700">
+          <div className={`${schoolOs ? "" : "mt-auto"} ${collapsed ? "px-3" : "px-6"} py-4 border-t border-indigo-700`}>
+            {!schoolOs && (
+              <button
+                type="button"
+                onClick={() => onCollapsedChange?.(!collapsed)}
+                className={`mb-3 w-full flex items-center ${collapsed ? "justify-center" : "gap-3"} px-3 py-2 rounded-lg text-indigo-100 hover:bg-white/10`}
+                aria-label={collapsed ? "Expand sidebar" : "Collapse sidebar"}
+              >
+                <span aria-hidden="true">{collapsed ? "›" : "‹"}</span>
+                {!collapsed && <span>Collapse menu</span>}
+              </button>
+            )}
             <button
               onClick={handleLogout}
-              className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-white bg-white/10 hover:bg-white/20 transition"
+              className={`w-full flex items-center ${collapsed ? "justify-center" : "gap-3"} px-3 py-2 rounded-lg text-white bg-white/10 hover:bg-white/20 transition`}
             >
               <svg
                 className="w-5 h-5"
@@ -106,7 +132,7 @@ export default function PortalSidebar({
                   d="M17 16l4-4m0 0l-4-4m4 4H7"
                 />
               </svg>
-              <span className="font-medium">Logout</span>
+              {!collapsed && <span className="font-medium">Logout</span>}
             </button>
           </div>
         </div>
@@ -142,11 +168,11 @@ export default function PortalSidebar({
             className="absolute inset-0 bg-black/40"
             onClick={() => setOpen(false)}
           />
-          <div className="absolute left-0 top-0 bottom-0 w-3/4 bg-gradient-to-b from-indigo-600 to-indigo-800 p-6 overflow-auto">
+          <div className={`absolute left-0 top-0 bottom-0 w-3/4 ${sidebarClass} ${schoolOs ? "flex flex-col overflow-hidden p-5" : "overflow-auto p-6"}`}>
             <div className="flex items-center justify-between">
               <div className="flex items-center gap-3">
                 <div className="w-10 h-10 bg-white/20 rounded-lg flex items-center justify-center text-white font-bold">
-                  Y
+                  {schoolOs ? "S" : "Y"}
                 </div>
                 <div>
                   <div className="font-semibold text-white">{brandTitle}</div>
@@ -170,40 +196,49 @@ export default function PortalSidebar({
               </button>
             </div>
 
-            <nav className="mt-6 space-y-2">
-              {links.map((l) => (
-                <NavLink
-                  key={l.to}
-                  to={l.to}
-                  end={l.to === basePath}
-                  onClick={() => setOpen(false)}
-                  className={({ isActive }) =>
-                    `flex items-center gap-3 px-3 py-2 rounded-lg ${
-                      isActive
-                        ? "bg-white/20 text-white"
-                        : "text-indigo-100 hover:bg-white/10"
-                    }`
-                  }
-                >
-                  <svg
-                    className="w-5 h-5"
-                    fill="none"
-                    viewBox="0 0 24 24"
-                    stroke="currentColor"
-                  >
-                    <path
-                      d={l.icon}
-                      strokeWidth={2}
-                      strokeLinecap="round"
-                      strokeLinejoin="round"
-                    />
+            <nav className={schoolOs ? "mt-4 space-y-1" : "mt-6 space-y-2"}>
+              {links.map((l) => {
+                const className = `flex items-center gap-3 px-3 ${schoolOs ? "py-1.5" : "py-2"} rounded-lg text-indigo-100 hover:bg-white/10`;
+                const icon = (
+                  <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" aria-hidden="true">
+                    <path d={l.icon} strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
-                  <span>{l.label}</span>
-                </NavLink>
-              ))}
+                );
+                return l.onClick ? (
+                  <button
+                    key={l.to}
+                    type="button"
+                    onClick={() => {
+                      l.onClick?.();
+                      setOpen(false);
+                    }}
+                    className={className}
+                  >
+                    {icon}
+                    <span>{l.label}</span>
+                  </button>
+                ) : (
+                  <NavLink
+                    key={l.to}
+                    to={l.to}
+                    end={l.to === basePath || l.to === "/registrar/students"}
+                    onClick={() => setOpen(false)}
+                    className={({ isActive }) =>
+                      `flex items-center gap-3 px-3 py-2 rounded-lg ${
+                        isActive
+                          ? "bg-white/20 text-white"
+                          : "text-indigo-100 hover:bg-white/10"
+                      }`
+                    }
+                  >
+                    {icon}
+                    <span>{l.label}</span>
+                  </NavLink>
+                );
+              })}
             </nav>
 
-            <div className="mt-6 pt-4 border-t border-indigo-700">
+            <div className={`${schoolOs ? "mt-4 pt-3" : "mt-6 pt-4"} border-t border-indigo-700`}>
               <button
                 onClick={handleLogout}
                 className="w-full flex items-center gap-3 px-3 py-2 rounded-lg text-white bg-white/10"

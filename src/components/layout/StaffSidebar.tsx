@@ -27,7 +27,7 @@ export default function StaffSidebar() {
 
   return (
     <>
-      <aside className="hidden md:flex md:w-72 lg:w-64 flex-col bg-gradient-to-b from-emerald-600 to-emerald-800 text-white border-r border-emerald-700">
+      <aside className="hidden md:flex h-full shrink-0 overflow-hidden md:w-72 lg:w-64 flex-col bg-gradient-to-b from-emerald-600 to-emerald-800 text-white border-r border-emerald-700">
         <div className="flex flex-col h-full">
           <div className="px-6 py-8">
             <div className="flex items-center gap-3">

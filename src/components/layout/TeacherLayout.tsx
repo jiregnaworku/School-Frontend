@@ -10,11 +10,11 @@ export default function TeacherLayout() {
   const initial = displayName.charAt(0).toUpperCase() || "T";
 
   return (
-    <div className="min-h-screen flex bg-slate-50">
+    <div className="h-screen overflow-hidden flex bg-slate-50">
       <TeacherSidebar />
 
-      <div className="flex-1 min-w-0">
-        <header className="bg-white border-b shadow-sm">
+      <div className="flex h-full min-h-0 flex-1 min-w-0 flex-col overflow-hidden">
+        <header className="shrink-0 bg-white border-b shadow-sm">
           <div className="max-w-7xl mx-auto px-4 py-4 flex items-center justify-between">
             <div className="flex items-center gap-4">
               <div className="text-lg font-semibold text-slate-800">
@@ -38,7 +38,7 @@ export default function TeacherLayout() {
           </div>
         </header>
 
-        <main className="p-6">
+        <main className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-6">
           <Outlet />
         </main>
       </div>
