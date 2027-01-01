@@ -69,3 +69,35 @@ button:focus-visible {
     transition: background-color 9999s ease-in-out 0s;
   }
 }
+
+@media print {
+  body * {
+    visibility: hidden !important;
+  }
+
+  [data-payslip-print-target="true"],
+  [data-payslip-print-target="true"] * {
+    visibility: visible !important;
+  }
+
+  [data-payslip-print-target="true"] {
+    position: absolute !important;
+    inset: 0 auto auto 0 !important;
+    width: 100% !important;
+    border: 0 !important;
+    box-shadow: none !important;
+  }
+
+  [data-payslip-print-hidden="true"] {
+    display: none !important;
+  }
+
+  [data-payslip-print-status="true"] {
+    display: inline-flex !important;
+    visibility: visible !important;
+  }
+
+  @page {
+    margin: 14mm;
+  }
+}

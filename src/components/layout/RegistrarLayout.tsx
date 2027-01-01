@@ -13,6 +13,7 @@ const links: PortalNavLink[] = [
   { to: "/registrar/promotions", label: "Promotions & Transfers", icon: "M7 7h12m0 0l-4-4m4 4l-4 4M17 17H5m0 0l4 4m-4-4l4-4" },
   { to: "/registrar/guardians", label: "Guardian Management", icon: "M16 21v-2a4 4 0 00-4-4H8a4 4 0 00-4 4v2m16 0v-2a4 4 0 00-3-3.87M10 3.13a4 4 0 010 7.75M10 7a4 4 0 11-8 0 4 4 0 018 0z" },
   { to: "/registrar/reports", label: "Reports", icon: "M4 19V5m0 14h16M8 15v-4m4 4V7m4 8v-6" },
+  { to: "/registrar/payslips", label: "My Payslips", icon: "M9 12h6m-6 4h6m2 5H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" },
   { to: "/registrar/settings", label: "Settings", icon: "M12 8a4 4 0 100 8 4 4 0 000-8zm0-5v2m0 14v2m9-9h-2M5 12H3m15.36-6.36l-1.42 1.42M7.05 16.95l-1.42 1.42m12.73 0l-1.42-1.42M7.05 7.05L5.63 5.63" },
 ];
 

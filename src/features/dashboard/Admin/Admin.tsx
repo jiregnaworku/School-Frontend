@@ -1,9 +1,7 @@
 import { useState, useEffect } from "react";
-import { useNavigate } from "react-router-dom";
 import { dashboardAPI } from "../../../services/api";
 
 export default function Admin() {
-  const navigate = useNavigate();
   const [stats, setStats] = useState({
     studentsCount: 0,
     teachersCount: 0,
@@ -17,8 +15,9 @@ export default function Admin() {
       setLoading(true);
       const data = await dashboardAPI.getStats();
       setStats(data);
-    } catch (error: any) {
-      setError(error.response?.data?.message || "Failed to fetch dashboard data");
+    } catch (error: unknown) {
+      const apiError = error as { response?: { data?: { message?: string } } };
+      setError(apiError.response?.data?.message || "Failed to fetch dashboard data");
     } finally {
       setLoading(false);
     }
@@ -28,17 +27,6 @@ export default function Admin() {
     fetchStats();
   }, []);
 
-  const handleCreateStudent = () => {
-    navigate("/admin/students/register");
-  };
-
-  const handleMarkAttendance = () => {
-    navigate("/admin/attendance");
-  };
-
-  const handleCreateTeacher = () => {
-    navigate("/admin/teachers/new");
-  };
   return (
     <div className="space-y-6">
       {error && (
@@ -76,8 +64,8 @@ export default function Admin() {
         </div>
       </section>
 
-      <section className="grid grid-cols-1 lg:grid-cols-3 gap-6">
-        <div className="bg-white rounded-2xl shadow border border-slate-100 p-6 lg:col-span-2">
+      <section className="grid grid-cols-1 gap-6">
+        <div className="bg-white rounded-2xl shadow border border-slate-100 p-6">
           <h4 className="text-lg font-semibold text-slate-900">
             Recent Activity
           </h4>
@@ -111,31 +99,6 @@ export default function Admin() {
           </div>
         </div>
 
-        <div className="bg-gradient-to-br from-white via-indigo-50/30 to-white rounded-2xl shadow-lg border border-indigo-100 p-6">
-          <h4 className="text-lg font-semibold text-indigo-700">
-            Quick Actions
-          </h4>
-          <div className="mt-4 grid grid-cols-1 gap-2.5">
-            <button 
-              onClick={handleCreateStudent}
-              className="w-full text-left px-3 py-2 bg-indigo-600 text-white text-sm rounded-lg hover:bg-indigo-700 transition-colors shadow-sm"
-            >
-              Create Student
-            </button>
-            <button 
-              onClick={handleCreateTeacher}
-              className="w-full text-left px-3 py-2 border border-indigo-200 text-indigo-700 text-sm rounded-lg hover:bg-indigo-50 transition-colors"
-            >
-              Create Teacher
-            </button>
-            <button 
-              onClick={handleMarkAttendance}
-              className="w-full text-left px-3 py-2 border border-indigo-200 text-indigo-700 text-sm rounded-lg hover:bg-indigo-50 transition-colors"
-            >
-              Mark Attendance
-            </button>
-          </div>
-        </div>
       </section>
     </div>
   );

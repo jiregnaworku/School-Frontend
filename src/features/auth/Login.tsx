@@ -31,10 +31,11 @@ export default function Login() {
       if (response.user.role === "admin") navigate("/admin");
       else if (response.user.role === "teacher") navigate("/teacher");
       else if (response.user.role === "registrar") navigate("/registrar");
-      else if (response.user.role === "staff") navigate("/staff");
+      else if (response.user.role === "accountant") navigate("/accountant");
       else navigate("/");
-    } catch (error: any) {
-      setError(error.response?.data?.message || "Login failed. Please try again.");
+    } catch (error: unknown) {
+      const apiError = error as { response?: { data?: { message?: string } } };
+      setError(apiError.response?.data?.message || "Login failed. Please try again.");
     } finally {
       setLoading(false);
     }
