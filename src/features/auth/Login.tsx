@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import { useNavigate, Link } from "react-router-dom";
 import { authAPI } from "../../services/api";
+import "./Login.css";
 
 export default function Login() {
   const navigate = useNavigate();
@@ -21,11 +22,11 @@ export default function Login() {
     setLoading(true);
     try {
       const response = await authAPI.login({ staffId, password });
-      
+
       // Store token and user data
-      localStorage.setItem('token', response.access_token);
-      localStorage.setItem('user', JSON.stringify(response.user));
-      
+      localStorage.setItem("token", response.access_token);
+      localStorage.setItem("user", JSON.stringify(response.user));
+
       // Navigate based on user's actual role
       if (response.user.role === "admin") navigate("/admin");
       else if (response.user.role === "teacher") navigate("/teacher");
@@ -40,128 +41,172 @@ export default function Login() {
   };
 
   return (
-    <main className="min-h-screen flex items-center justify-center bg-slate-50 py-12">
-      <div className="max-w-4xl w-full mx-4 grid grid-cols-1 md:grid-cols-2 bg-white rounded-2xl shadow-lg overflow-hidden">
-        {/* Left - Branding */}
-        <div className="hidden md:flex flex-col justify-center p-10 bg-gradient-to-b from-indigo-600 to-slate-800 text-white gap-6">
-          <div className="flex items-center gap-3">
-            <div className="w-12 h-12 rounded bg-white/10 flex items-center justify-center font-bold">
-              Y
+    <main className="school-login">
+      <section className="school-login__welcome" aria-label="SchoolOS">
+        <div className="school-login__welcome-content">
+          <div className="school-login__brand">
+            <div className="school-login__brand-mark" aria-hidden="true">
+              <svg viewBox="0 0 48 48" fill="none">
+                <path d="M5 18.5 24 8l19 10.5v3L24 32 5 21.5v-3Z" fill="currentColor" />
+                <path d="M12 25v8.5c6.8 5.2 17.2 5.2 24 0V25l-12 6.7L12 25Z" fill="currentColor" />
+                <path d="M42 20v12" stroke="currentColor" strokeWidth="3" strokeLinecap="round" />
+              </svg>
             </div>
-            <div>
-              <h2 className="text-2xl font-semibold">YAM Staff Portal</h2>
-              <p className="text-sm text-white/90">
-                Secure access for teachers, administrators and staff.
-              </p>
-            </div>
+            <span>SchoolOS</span>
           </div>
 
-          <div className="mt-4 text-sm text-white/90">
-            Use your staff ID number and password to sign in. Your role will be automatically detected.
+          <div className="school-login__intro">
+            <span className="school-login__eyebrow">WELCOME TO YOUR SCHOOL</span>
+            <h1>Learning starts with a brighter future.</h1>
+            <p>
+              One secure place for your school community to connect, learn, and
+              grow together.
+            </p>
           </div>
 
-          <div className="mt-auto">
-            <div className="text-xs text-white/80">Need help?</div>
-            <div className="text-sm text-white/90">
-              Contact operations at <a href="mailto:jiregna@yamschool.local" className="text-white underline hover:text-indigo-200">jiregna@yamschool.local</a>
+          <div className="school-login__features">
+            <div className="school-login__feature">
+              <span className="school-login__feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2Z" />
+                  <path d="M8 7h8M8 11h8" />
+                </svg>
+              </span>
+              <span>
+                <strong>Everything in one place</strong>
+                <small>School tools, made simple.</small>
+              </span>
+            </div>
+            <div className="school-login__feature">
+              <span className="school-login__feature-icon" aria-hidden="true">
+                <svg viewBox="0 0 24 24" fill="none">
+                  <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" />
+                  <path d="m9 12 2 2 4-4" />
+                </svg>
+              </span>
+              <span>
+                <strong>Safe and secure</strong>
+                <small>Your school account is protected.</small>
+              </span>
             </div>
           </div>
         </div>
+        <div className="school-login__welcome-footer">
+          <span>Empowering education, every day.</span>
+          <span>© {new Date().getFullYear()} SchoolOS</span>
+        </div>
+      </section>
 
-        {/* Right - Form */}
-        <div className="p-8 md:p-10">
-          <h3 className="text-xl font-semibold text-slate-700">
-            Sign in to your account
-          </h3>
-          <p className="text-sm text-slate-500 mt-1">
-            Staff ID and password required
-          </p>
+      <section className="school-login__form-side">
+        <div className="school-login__form-wrap">
+          <div className="school-login__mobile-brand">
+            <span className="school-login__mobile-mark" aria-hidden="true">S</span>
+            <span>SchoolOS</span>
+          </div>
+          <div className="school-login__heading">
+            <span className="school-login__eyebrow">YOUR SCHOOL, CONNECTED</span>
+            <h2>Welcome back</h2>
+            <p>Sign in to continue to your account.</p>
+          </div>
 
-          <form onSubmit={handleSubmit} className="mt-6 space-y-4">
-            <div>
-              <label
-                htmlFor="staffId"
-                className="block text-sm font-medium text-slate-700"
-              >
-                Staff ID
-              </label>
-              <input
-                id="staffId"
-                name="staffId"
-                inputMode="text"
-                autoComplete="username"
-                placeholder="Enter your staff ID (e.g. A001)"
-                value={staffId}
-                onChange={(e) => setStaffId(e.target.value)}
-                className="mt-1 block w-full px-3 py-2 border border-slate-200 rounded-md shadow-sm bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900"
-              />
+          <form onSubmit={handleSubmit} className="school-login__form">
+            <div className="school-login__field">
+              <label htmlFor="staffId">Staff ID</label>
+              <div className="school-login__input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M20 21v-2a4 4 0 0 0-4-4H8a4 4 0 0 0-4 4v2" />
+                  <circle cx="12" cy="7" r="4" />
+                </svg>
+                <input
+                  id="staffId"
+                  name="staffId"
+                  inputMode="text"
+                  autoComplete="username"
+                  placeholder="Enter your staff ID"
+                  value={staffId}
+                  onChange={(e) => setStaffId(e.target.value)}
+                />
+              </div>
             </div>
 
-            <div>
-              <label
-                htmlFor="password"
-                className="block text-sm font-medium text-slate-700"
-              >
-                Password
-              </label>
-              <div className="relative mt-1">
+            <div className="school-login__field">
+              <label htmlFor="password">Password</label>
+              <div className="school-login__input-wrap">
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <rect x="3" y="11" width="18" height="11" rx="2" />
+                  <path d="M7 11V7a5 5 0 0 1 10 0v4" />
+                </svg>
                 <input
                   id="password"
                   name="password"
                   type={showPassword ? "text" : "password"}
+                  autoComplete="current-password"
                   placeholder="Enter your password"
                   value={password}
                   onChange={(e) => setPassword(e.target.value)}
-                  className="block w-full px-3 py-2 pr-10 border border-slate-200 rounded-md shadow-sm bg-white placeholder-slate-400 focus:outline-none focus:ring-2 focus:ring-indigo-500 text-slate-900"
                 />
                 <button
                   type="button"
-                  onClick={() => setShowPassword((s) => !s)}
+                  onClick={() => setShowPassword((visible) => !visible)}
                   aria-label={showPassword ? "Hide password" : "Show password"}
-                  className="absolute right-3 top-1/2 -translate-y-1/2 text-slate-400 hover:text-slate-600 bg-transparent"
+                  className="school-login__password-toggle"
                 >
                   {showPassword ? (
-                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M13.875 18.825A10.05 10.05 0 0112 19c-4.478 0-8.268-2.943-9.543-7a9.97 9.97 0 011.563-3.029m5.858.908a3 3 0 114.243 4.243M9.878 9.878l4.242 4.242M9.88 9.88l-3.29-3.29m7.532 7.532l3.29 3.29M3 3l3.59 3.59m0 0A9.953 9.953 0 0112 5c4.478 0 8.268 2.943 9.543 7a10.025 10.025 0 01-4.132 5.411m0 0L21 21" />
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="m3 3 18 18M10.6 10.6a2 2 0 0 0 2.8 2.8" />
+                      <path d="M9.9 5.2A10.7 10.7 0 0 1 12 5c4.5 0 8.3 2.9 9.5 7a10.5 10.5 0 0 1-3.1 4.7M6.2 6.2A10.6 10.6 0 0 0 2.5 12c.5 1.7 1.5 3.2 2.8 4.4A9.9 9.9 0 0 0 12 19" />
                     </svg>
                   ) : (
-                    <svg className="w-5 h-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" />
-                      <path strokeLinecap="round" strokeLinejoin="round" strokeWidth={2} d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z" />
+                    <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                      <path d="M2.5 12S6 5 12 5s9.5 7 9.5 7-3.5 7-9.5 7-9.5-7-9.5-7Z" />
+                      <circle cx="12" cy="12" r="3" />
                     </svg>
                   )}
                 </button>
               </div>
             </div>
 
-            <div className="flex items-center justify-between">
-              <label className="flex items-center gap-2 text-sm">
-                <input type="checkbox" className="h-4 w-4 text-indigo-600" />
-                <span className="text-slate-600">Remember me</span>
+            <div className="school-login__options">
+              <label className="school-login__remember">
+                <input type="checkbox" />
+                <span>Remember me</span>
               </label>
-              <Link to="/forgot-password" className="text-sm text-indigo-600 hover:underline">
-                Forgot password?
-              </Link>
+              <Link to="/forgot-password">Forgot password?</Link>
             </div>
 
-            {error && <div className="text-sm text-red-600">{error}</div>}
+            {error && (
+              <div className="school-login__error" role="alert">
+                {error}
+              </div>
+            )}
 
-            <div>
-              <button
-                type="submit"
-                disabled={loading}
-                className="w-full inline-flex items-center justify-center bg-indigo-600 text-white px-4 py-2 rounded-md hover:bg-indigo-700 focus:outline-none focus:ring-2 focus:ring-indigo-500 disabled:opacity-60"
-              >
-                {loading ? "Signing in..." : "Sign in"}
-              </button>
-            </div>
+            <button
+              type="submit"
+              disabled={loading}
+              className="school-login__submit"
+            >
+              {loading ? "Signing in..." : "Sign in"}
+              {!loading && (
+                <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                  <path d="M5 12h14m-7-7 7 7-7 7" />
+                </svg>
+              )}
+            </button>
           </form>
 
-          <div className="mt-6 text-center text-sm text-slate-500">
-            Need an account? Contact your administrator to create staff access.
+          <div className="school-login__support">
+            <span>Need an account?</span>{" "}
+            Contact your school administrator.
+          </div>
+          <div className="school-login__secure-note">
+            <svg viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 22s8-4 8-11V5l-8-3-8 3v6c0 7 8 11 8 11Z" />
+              <path d="m9 12 2 2 4-4" />
+            </svg>
+            Secure access to your school portal
           </div>
         </div>
-      </div>
+      </section>
     </main>
   );
 }
